@@ -1,0 +1,395 @@
+{% extends "base.html" %}
+
+{% block title %}صفحه اصلی فروشگاه{% endblock %}
+
+
+{% load static %}
+
+
+{% block content %}
+<style>
+    .product-box--action-btn{
+    cursor: pointer;
+    }
+</style>
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+    const messageBox = document.getElementById('wishlist-message');
+
+    function showMessage(msg, color = '#28a745') {
+        messageBox.textContent = msg;
+        messageBox.style.background = color;
+        messageBox.style.display = 'block';
+        setTimeout(() => {
+            messageBox.style.display = 'none';
+        }, 3000);
+    }
+
+    function updateWishlistCount(increment = true) {
+        const countSpan = document.querySelector('.bag-items-number');
+        if (countSpan) {
+            let count = parseInt(countSpan.textContent) || 0;
+            countSpan.textContent = increment ? count + 1 : Math.max(count - 1, 0);
+        }
+    }
+
+    document.querySelectorAll('.product-box--action-wishlist').forEach(button => {
+        button.addEventListener('click', function (e) {
+            e.preventDefault();
+
+            const productId = this.dataset.productId;
+            const icon = this.querySelector('.fa-heart') || this;
+
+            fetch(`/wishlist/add/${productId}/`, {
+                method: 'GET',
+                headers: {
+                    'X-Requested-With': 'XMLHttpRequest'
+                }
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.status === 'added') {
+                    icon.classList.add('active');
+                    icon.classList.add('text-danger');
+                    showMessage('محصول با موفقیت به علاقه‌مندی‌ها اضافه شد!');
+                    updateWishlistCount(true);  // افزایش عدد
+                } else if (data.status === 'exists') {
+                    showMessage('این محصول قبلاً در علاقه‌مندی‌ها وجود دارد.', '#ffc107');
+                }
+            })
+            .catch(err => console.error('Error adding to wishlist:', err));
+        });
+    });
+});
+</script>
+       <!-- جای مناسبی در قالب HTML، مثلا زیر div اصلی یا body اضافه کن -->
+<div id="wishlist-message" style="position: fixed; top: 10px; right: 10px; background: #28a745; color: white; padding: 10px 20px; border-radius: 5px; display: none; z-index: 9999;">
+    محصول با موفقیت به علاقه‌مندی‌ها اضافه شد!
+</div>
+        <main class="page-content">
+            <div class="swiper main-swiper-slider mb-4">
+                <div class="swiper-wrapper">
+
+                    <div class="swiper-slide main-slider-item">
+                        <a href="http://127.0.0.1:8000/product/nova-9-NAM-LX9/" class="d-md-block d-none"><img
+                                src="{% static '/images/main-slider/full-width/slider-2.jpg' %}" alt=""></a>
+                        <a href="#" class="d-md-none"><img src="{% static '/images/main-slider/full-width/slider-mb-2.jpg' %}"
+                                alt=""></a>
+                    </div>
+
+                </div>
+
+<!--                <div class="swiper_pagination-navigation-custom">-->
+<!--                    &lt;!&ndash; If we need pagination &ndash;&gt;-->
+<!--                    <div class="swiper-pagination"></div>-->
+
+<!--                    <div class="swiper-navigation-container d-md-flex d-none">-->
+<!--                        &lt;!&ndash; If we need navigation buttons &ndash;&gt;-->
+<!--                        <div class="swiper-button-prev"></div>-->
+<!--                        <div class="swiper-button-next"></div>-->
+<!--                    </div>-->
+<!--                </div>-->
+            </div>
+            <div class="container">
+                <div class="row align-items-center mb-4">
+                    <div class="col-lg-4 order-2 order-lg-1">
+                        <div class="row mt-4 mt-lg-0">
+                            <div class="col-lg-12 col-sm-6 col-12">
+                                <div class="banner mb-4">
+                                    <a href="http://127.0.0.1:8000/product/nova-9-NAM-LX9/">
+                                        <img src="{% static '/images/products/01.jpg' %}" alt="banner">
+                                    </a>
+                                </div>
+                            </div>
+                            <div class="col-lg-12 col-sm-6 col-12">
+                                <div class="banner">
+                                    <a href="http://127.0.0.1:8000/product/Haylou-LS02/">
+                                        <img src="{% static '/images/cart/item-2.jpg' %}" alt="banner">
+                                    </a>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    {% load humanize %}
+                    <div class="col-lg-8 order-1 order-lg-2">
+                        <div class="offer-slider-wrapper">
+                            <div class="offer-slider-title">پیشنهاد شگفت انگیز</div>
+                            <div class="row">
+        <div class="col-12 mb-1">
+            <div class="swiper-container offer-slider">
+                <div class="swiper-wrapper">
+                    {% for p in products %}
+                    <div class="swiper-slide">
+                        <div class="row align-items-center pb-3">
+                            <div class="col-sm-6 col-12 order-2 order-sm-1">
+                                <div class="product-title">
+                                    <a href="{% url 'product_detail' p.slug %}">
+                                        {{ p.name }}
+                                    </a>
+                                </div>
+                                                    {% load humanize %}
+                                <div class="product-price">
+                                    {{ p.price|floatformat:"0"|intcomma }} تومان
+                                </div>
+
+
+                            </div>
+
+                            <div class="col-sm-6 col-12 order-1 order-sm-2">
+                                <div class="offer-slide-content">
+                                    <div class="product-thumbnail">
+                                        <a href="{% url 'product_detail' p.slug %}">
+                                            <img src="{{ p.image.url }}" alt="{{ p.name }}">
+                                        </a>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+            </div>
+        </div>
+    </div>
+                                <div class="row align-items-center pb-4">
+        <div class="col-lg-8 mt-2 mb-4 mb-lg-0">
+            <div class="offer-slider-thumbs-wrapper">
+                <div class="px-0 px-sm-5">
+                    <div class="swiper-container offer-slider-thumbs">
+                        <div class="swiper-wrapper">
+                            {% for p in products %}
+                            <div class="swiper-slide">
+                                <img src="{{ p.image.url }}" alt="{{ p.name }}">
+                            </div>
+                            {% endfor %}
+                        </div>
+                        <div class="swiper-pagination"></div>
+                    </div>
+                </div>
+                <div class="offer-slider-button-next"><i class="far fa-chevron-left"></i></div>
+                <div class="offer-slider-button-prev"><i class="far fa-chevron-right"></i></div>
+            </div>
+        </div>
+        <div class="col-lg-4">
+            <div class="d-flex justify-content-center">
+                <div id="countdown--offer-slider"></div>  {# اگه نمی‌خوای تایمر، اینو حذف کن #}
+            </div>
+        </div>
+    </div>
+</div>
+
+                        </div>
+                    </div>
+                </div>
+                <section class="product-carousel in-box">
+                    <div class="section-title">
+                        <i class="fad fa-percentage"></i>
+                        منتخب محصولات تخفیف و حراج
+                    </div>
+                    {% load humanize %}
+<div class="swiper-container slider-lg pb-0">
+    <div class="swiper-wrapper">
+
+        {% for product in products %}
+        <div class="swiper-slide">
+            <div class="product-box">
+                <div class="product-box--thumbnail-container">
+                    {% if product.discount %}
+                    <span class="product-box--specialSell">{{ product.discount }}%</span>
+                    {% else %}
+                    <span class="product-box--specialSell"></span>
+                    {% endif %}
+
+   {% if product.image %}
+    <a href="{% url 'product_detail' product.slug %}">
+        <img src="{{ product.image.url }}" class="product-box--thumbnail" alt="{{ product.name }}">
+    </a>
+{% else %}
+    <img src="{% static '/images/no-image.png' %}" class="product-box--thumbnail" alt="بدون تصویر">
+{% endif %}
+
+
+
+                    <a href="{% url 'product_detail' product.slug %}" class="product-box--link"></a>
+                </div>
+
+                <div class="product-box--detail">
+                    <h3 class="product-box--title">
+                        <a href="{% url 'product_detail' product.slug %}">{{ product.name }}</a>
+                    </h3>
+
+                    <div class="product-box--price-container">
+                        {% if product.discount %}
+                        <div class="product-box--price-discount">{{ product.discount }}%</div>
+                        {% endif %}
+
+                        <div class="product-box--price">
+                            <span class="product-box--price-now">
+                                <div class="product-box--price-value">{{ product.price|floatformat:"0"|intcomma }}
+</div>
+                                <div class="product-box--price-currency">تومان</div>
+                            </span>
+
+                            {% if product.old_price %}
+                            <span class="product-box--price-old">{{ product.price|floatformat:"0"|intcomma }}
+</span>
+                            {% endif %}
+                        </div>
+                    </div>
+
+                    <div class="product-box--action">
+                     <span class="product-box--action-btn product-box--action-wishlist favorite-add" data-product-id="{{ product.id }}">
+    <i class="fas fa-heart"></i>
+</span>
+                        <a href="{% url 'add_to_cart' product.slug %}" class="product-box--action-btn product-box--action-cart">اضافه سبد</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+        {% endfor %}
+
+    </div>
+</div>
+
+                </section>
+                <div class="row mb-4">
+                    <div class="col-md-3 col-6 mb-lg-0 mb-3">
+                        <div class="banner">
+                            <a href="#">
+                                <img src="{% static '/images/banner/banner-sm-01.jpg' %}" alt="banner">
+                            </a>
+                        </div>
+                    </div>
+                    <div class="col-md-3 col-6 mb-lg-0 mb-3">
+                        <div class="banner">
+                            <a href="#">
+                                <img src="{% static '/images/banner/banner-sm-02.jpg' %}" alt="banner">
+                            </a>
+                        </div>
+                    </div>
+                    <div class="col-md-3 col-6 mb-lg-0 mb-3">
+                        <div class="banner">
+                            <a href="#">
+                                <img src="{% static '/images/banner/banner-sm-03.jpg' %}" alt="banner">
+                            </a>
+                        </div>
+                    </div>
+                    <div class="col-md-3  col-6 mb-lg-0 mb-3">
+                        <div class="banner">
+                            <a href="#">
+                                <img src="{% static '/images/banner/banner-sm-04.jpg' %}" alt="banner">
+                            </a>
+                        </div>
+                    </div>
+                </div>
+                <section class="product-carousel in-box">
+                    <div class="section-title">
+                        <i class="fad fa-fire"></i>
+                        پرفروش ترینها
+                    </div>
+<div class="swiper-container slider-lg pb-0">
+    <div class="swiper-wrapper">
+
+        {% for product in products %}
+        <div class="swiper-slide">
+            <div class="product-box">
+                <div class="product-box--thumbnail-container">
+                    {% if product.discount %}
+                    <span class="product-box--specialSell">{{ product.discount }}%</span>
+                    {% else %}
+                    <span class="product-box--specialSell"></span>
+                    {% endif %}
+
+   {% if product.image %}
+    <a href="{% url 'product_detail' product.slug %}">
+        <img src="{{ product.image.url }}" class="product-box--thumbnail" alt="{{ product.name }}">
+    </a>
+{% else %}
+    <img src="{% static '/images/no-image.png' %}" class="product-box--thumbnail" alt="بدون تصویر">
+{% endif %}
+
+
+
+                    <a href="{% url 'product_detail' product.slug %}" class="product-box--link"></a>
+                </div>
+
+                <div class="product-box--detail">
+                    <h3 class="product-box--title">
+                        <a href="{% url 'product_detail' product.slug %}">{{ product.name }}</a>
+                    </h3>
+
+                    <div class="product-box--price-container">
+                        {% if product.discount %}
+                        <div class="product-box--price-discount">{{ product.discount }}%</div>
+                        {% endif %}
+
+                        <div class="product-box--price">
+                            <span class="product-box--price-now">
+                                <div class="product-box--price-value">{{ product.price|floatformat:"0"|intcomma }}</div>
+                                <div class="product-box--price-currency">تومان</div>
+                            </span>
+
+                            {% if product.old_price %}
+                            <span class="product-box--price-old">{{ product.old_price|intcomma }}</span>
+                            {% endif %}
+                        </div>
+                    </div>
+
+                    <div class="product-box--action">
+                               <span class="product-box--action-btn product-box--action-wishlist favorite-add" data-product-id="{{ product.id }}">
+    <i class="fas fa-heart"></i>
+</span>
+                        <script>
+    document.addEventListener('DOMContentLoaded', function () {
+        // انتخاب همه دکمه‌های علاقه‌مندی
+        const wishlistButtons = document.querySelectorAll('.product-box--action-wishlist');
+
+        wishlistButtons.forEach(function (button) {
+            button.addEventListener('click', function (e) {
+                e.preventDefault();
+
+                const productId = this.dataset.productId;
+                const icon = this.querySelector('i');
+
+                fetch(`/wishlist/toggle/${productId}/`, {
+                    method: 'GET',
+                    headers: {
+                        'X-Requested-With': 'XMLHttpRequest'
+                    }
+                })
+                .then(response => response.json())
+                .then(data => {
+                    if (data.status === 'added') {
+                        icon.classList.add('active');
+                        icon.classList.add('text-danger'); // رنگ قرمز
+                    } else {
+                        icon.classList.remove('active');
+                        icon.classList.remove('text-danger');
+                    }
+                })
+                .catch(error => {
+                    console.error('خطا در افزودن به علاقه‌مندی:', error);
+                });
+            });
+        });
+    });
+</script>
+                        <a href="{% url 'add_to_cart' product.slug %}" class="product-box--action-btn product-box--action-cart">اضافه سبد</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+
+        {% endfor %}
+
+    </div>
+</div>
+                </section>
+        </main>
+        <!-- end Page Content -->
+{% endblock %}
+
+
+
+

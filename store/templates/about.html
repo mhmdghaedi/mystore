@@ -1,0 +1,54 @@
+{% extends "base.html" %}
+{% block title %} درباره ما{% endblock %}
+
+{% load static %}
+{% block content %}
+{% load humanize %}
+<style>
+            .about-container {
+            max-width: 700px;
+            margin: 50px auto;
+            background-color: #fff;
+            padding: 30px;
+            border-radius: 15px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+            line-height: 2;
+        }
+        h1 {
+            text-align: center;
+            color: #444;
+        }
+        .info {
+            margin-top: 20px;
+            font-size: 1.1rem;
+        }
+        .info strong {
+            color: #555;
+        }
+        .welcome {
+            background-color: #f0f0f0;
+            padding: 15px;
+            border-radius: 10px;
+            margin-top: 30px;
+            text-align: center;
+            font-size: 1.2rem;
+            color: #222;
+        }
+</style>
+<div class="about-container">
+        <h1>درباره ما</h1>
+
+        <div class="info">
+            <p><strong>نام فروشگاه:</strong> فروشگاه اینترنتی همتا</p>
+            <p><strong>نام مدیر:</strong> محمد قائدی</p>
+            <p><strong>شماره تماس:</strong> 09164626890</p>
+        </div>
+
+        <div class="welcome">
+            به فروشگاه ما خوش آمدید!
+            <br>
+            ما با افتخار بهترین محصولات را با کیفیت عالی و پشتیبانی کامل به شما ارائه می‌دهیم.
+        </div>
+    </div>
+
+{% endblock %}

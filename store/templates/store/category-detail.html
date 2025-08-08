@@ -1,0 +1,161 @@
+{% extends "base.html" %}
+{% block title %}محصولات دسته {{ category.name }}{% endblock %}
+
+{% load static %}
+{% block content %}
+{# templates/custom_category_template.html #}
+{% load humanize %}
+<style>
+    .product-box--action-btn{
+    cursor: pointer;
+    }
+</style>
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+    const messageBox = document.getElementById('wishlist-message');
+
+    function showMessage(msg, color = '#28a745') {
+        messageBox.textContent = msg;
+        messageBox.style.background = color;
+        messageBox.style.display = 'block';
+        setTimeout(() => {
+            messageBox.style.display = 'none';
+        }, 3000);
+    }
+
+    function updateWishlistCount(increment = true) {
+        const countSpan = document.querySelector('.bag-items-number');
+        if (countSpan) {
+            let count = parseInt(countSpan.textContent) || 0;
+            countSpan.textContent = increment ? count + 1 : Math.max(count - 1, 0);
+        }
+    }
+
+    document.querySelectorAll('.product-box--action-wishlist').forEach(button => {
+        button.addEventListener('click', function (e) {
+            e.preventDefault();
+
+            const productId = this.dataset.productId;
+            const icon = this.querySelector('.fa-heart') || this;
+
+            fetch(`/wishlist/add/${productId}/`, {
+                method: 'GET',
+                headers: {
+                    'X-Requested-With': 'XMLHttpRequest'
+                }
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.status === 'added') {
+                    icon.classList.add('active');
+                    icon.classList.add('text-danger');
+                    showMessage('محصول با موفقیت به علاقه‌مندی‌ها اضافه شد!');
+                    updateWishlistCount(true);  // افزایش عدد
+                } else if (data.status === 'exists') {
+                    showMessage('این محصول قبلاً در علاقه‌مندی‌ها وجود دارد.', '#ffc107');
+                }
+            })
+            .catch(err => console.error('Error adding to wishlist:', err));
+        });
+    });
+});
+</script>
+       <!-- جای مناسبی در قالب HTML، مثلا زیر div اصلی یا body اضافه کن -->
+<div id="wishlist-message" style="position: fixed; top: 10px; right: 10px; background: #28a745; color: white; padding: 10px 20px; border-radius: 5px; display: none; z-index: 9999;">
+    محصول با موفقیت به علاقه‌مندی‌ها اضافه شد!
+</div>
+<div class="col-lg-12 col-md-12">
+    <div class="d-md-none">
+        <button class="btn-filter-sidebar">
+            جستجوی پیشرفته <i class="fad fa-sliders-h"></i>
+        </button>
+    </div>
+
+    <div class="row">
+        <div class="col-12">
+            <!-- breadcrumb -->
+            <div class="breadcrumb mb-2 pt-2">
+                <nav>
+                    <a href="{% url 'home' %}">فروشگاه اینترنتی</a>
+                    <a>{{ category.name }}</a>
+                </nav>
+            </div>
+            <!-- end breadcrumb -->
+        </div>
+    </div>
+
+    <div class="listing-items row">
+        {% for product in products %}
+        <div class="col-lg-3 col-md-4 col-sm-6 px-0">
+            <div class="product-box">
+                <div class="product-box--thumbnail-container">
+                    {% if product.discount %}
+                        <span class="product-box--specialSell">{{ product.discount }}%</span>
+                    {% endif %}
+           <a href="{% url 'product_detail' product.slug %}">
+        <img src="{{ product.image.url }}" class="product-box--thumbnail" alt="{{ product.name }}">
+    </a>
+                </div>
+                <div class="product-box--detail">
+                    <h3 class="product-box--title">
+                        <a href="{% url 'product_detail' product.slug %}">{{ product.name }}</a>
+                    </h3>
+                    <div class="product-box--price-container">
+                        {% if product.discount %}
+                            <div class="product-box--price-discount">{{ product.discount }}%</div>
+                        {% endif %}
+                        <div class="product-box--price">
+                            <span class="product-box--price-now">
+                                <div class="product-box--price-value">
+                                    {{ product.price|floatformat:0|intcomma }}
+                                </div>
+                                <div class="product-box--price-currency">تومان</div>
+                            </span>
+                            {% if product.discount %}
+                                <span class="product-box--price-old">
+                                    {{ product.old_price|floatformat:0|intcomma }}
+                                </span>
+                            {% endif %}
+                        </div>
+                    </div>
+                    <div class="product-box--action">
+                     <span class="product-box--action-btn product-box--action-wishlist favorite-add" data-product-id="{{ product.id }}">
+    <i class="fas fa-heart"></i>
+</span>
+                        <a href="{% url 'add_to_cart' product.slug %}" class="product-box--action-btn product-box--action-cart">
+                             اضافه به سبد خرید
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+        {% empty %}
+        <div class="col-12 text-center">
+            <p>هیچ محصولی در این دسته‌بندی ثبت نشده است.</p>
+        </div>
+        {% endfor %}
+    </div>
+
+    <div class="col-12 px-0">
+        {% if is_paginated %}
+        <div class="pagination">
+            {% if page_obj.has_previous %}
+                <a href="?page={{ page_obj.previous_page_number }}" class="prev"><i class="far fa-arrow-from-left"></i></a>
+            {% endif %}
+
+            {% for num in paginator.page_range %}
+                {% if page_obj.number == num %}
+                    <a class="current">{{ num }}</a>
+                {% else %}
+                    <a href="?page={{ num }}">{{ num }}</a>
+                {% endif %}
+            {% endfor %}
+
+            {% if page_obj.has_next %}
+                <a href="?page={{ page_obj.next_page_number }}" class="next"><i class="far fa-arrow-to-left"></i></a>
+            {% endif %}
+        </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

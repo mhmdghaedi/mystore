@@ -1,0 +1,220 @@
+{% extends "base.html" %}
+
+{% block title %}لیست علاقه مندی ها{% endblock %}
+
+
+{% load static %}
+
+
+{% block content %}
+{% load humanize %}
+<!--<script>-->
+<!--document.querySelectorAll('.product-box&#45;&#45;action-wishlist').forEach(button => {-->
+<!--    button.addEventListener('click', function (e) {-->
+<!--        e.preventDefault();-->
+
+<!--        const productId = this.dataset.productId;-->
+
+<!--        fetch(`/wishlist/toggle/${productId}/`, {-->
+<!--            method: 'GET',-->
+<!--            headers: {-->
+<!--                'X-Requested-With': 'XMLHttpRequest'-->
+<!--            }-->
+<!--        })-->
+<!--        .then(response => response.json())-->
+<!--        .then(data => {-->
+<!--            if (data.status === 'removed') {-->
+<!--                // حذف عنصر از صفحه یا رفرش-->
+<!--                this.closest('.col-lg-6').remove();-->
+<!--            }-->
+<!--        });-->
+<!--    });-->
+<!--});-->
+<!--</script>-->
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+    const messageBox = document.getElementById('wishlist-message');
+
+    function showMessage(msg, color = '#dc3545') {
+        messageBox.textContent = msg;
+        messageBox.style.background = color;
+        messageBox.style.display = 'block';
+        setTimeout(() => {
+            messageBox.style.display = 'none';
+        }, 3000);
+    }
+
+    function updateWishlistCount(increment = false) {
+        const countSpan = document.querySelector('.bag-items-number');
+        if (countSpan) {
+            let count = parseInt(countSpan.textContent) || 0;
+            countSpan.textContent = Math.max(count - 1, 0);
+        }
+    }
+
+    document.querySelectorAll('.product-box--action-wishlist').forEach(function (btn) {
+        btn.addEventListener('click', function (e) {
+            e.preventDefault();
+
+            const productId = this.dataset.productId;
+            const parentBox = this.closest('.col-lg-6');
+
+            fetch(`/wishlist/remove/${productId}/`, {
+                method: 'GET',
+                headers: {
+                    'X-Requested-With': 'XMLHttpRequest'
+                }
+            })
+            .then(response => {
+                if (response.ok) {
+                    // حذف آیتم از DOM
+                    parentBox.remove();
+
+                    // به‌روزرسانی عدد علاقه‌مندی
+                    updateWishlistCount(false);
+
+                    // پیام موفقیت
+                    showMessage('محصول با موفقیت از علاقه‌مندی‌ها حذف شد.');
+
+                    // بررسی خالی بودن لیست
+                    if (document.querySelectorAll('.col-lg-6').length === 0) {
+                        const container = document.querySelector('.listing-items');
+                        container.innerHTML = `
+                            <div class="col-12 text-center">
+                                <p>هنوز هیچ محصولی به علاقه‌مندی‌های شما اضافه نشده است.</p>
+                            </div>
+                        `;
+                    }
+                } else {
+                    showMessage('خطا در حذف محصول از علاقه‌مندی‌ها', '#ffc107');
+                }
+            })
+            .catch(error => {
+                console.error('Error:', error);
+                showMessage('خطای شبکه در حذف محصول', '#ffc107');
+            });
+        });
+    });
+});
+</script>
+<style>
+    .product-box--action-btn{
+    cursor: pointer;
+    }
+</style>
+<div class="page-wrapper">
+    <div class="container">
+        <div class="row mb-5">
+            <!-- Sidebar ثابت -->
+{% load static %}
+        <div class="col-lg-3 col-md-4 mb-md-0 mb-3 sticky-sidebar">
+            <div class="sidebar-widget">
+                <div class="banner mb-3">
+                    <a href="#">
+                        <img src="{% static 'images/banner/banner-profile-sidebar.jpg' %}"
+                             class="box-shaow-unset has-border" alt="...">
+                    </a>
+                </div>
+                <div class="profile-sidebar shadow-around">
+                    <div class="profile-sidebar-header">
+                        <div class="d-flex align-items-center">
+                            <div class="profile-avatar">
+                                <img src="{% if request.user.profile.avatar %}{{ request.user.profile.avatar.url }}{% else %}{% static 'images/avatar/avatar.png' %}{% endif %}" alt="Avatar">
+                            </div>
+                            <div class="profile-info">
+                                <div class="d-block">
+                                    <h6><strong>{{ request.user.get_full_name }}</strong></h6>
+                                </div>
+                                <div class="d-block">
+                                    <strong class="text-muted">{{ request.user.profile.phone }}</strong>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="user-options">
+                            <ul>
+                                <li>
+                                    <a href="#">
+                                        <span>کیف پول</span>
+                                        <span>{{ request.user.profile.wallet|default:0|intcomma }} <span class="text-info font-weight-bold">تومان</span></span>
+                                    </a>
+                                </li>
+                                <li>
+                                    <a href="#">
+                                        <span>همتا کلاب</span>
+                                        <span>{{ request.user.profile.points|default:0 }} <span class="text-info font-weight-bold">امتیاز</span></span>
+                                    </a>
+                                </li>
+                            </ul>
+                        </div>
+                    </div>
+                    <div class="user-menu">
+                        <ul>
+                            <li><a href="{% url 'accounts:dashboard' %}" class=""><i class="far fa-home"></i> خلاصه فعالیت ها</a></li>
+                            <li><a href="{% url 'accounts:order_tracking' %}"><i class="far fa-clipboard-list-check"></i> سفارش های من</a></li>
+                            <li><a href="{% url 'wishlist_page' %}" class="active"><i class="far fa-heart"></i> لیست علاقمندی</a></li>
+                            <li><a href="{% url 'accounts:logout' %}"><i class="far fa-sign-in-alt"></i> خروج</a></li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+            <!-- لیست علاقه‌مندی‌ها -->
+{% load static %}
+<div class="col-lg-9 col-md-8">
+    <div class="section-title mb-2">
+        لیست علاقه‌مندی‌ها
+    </div>
+    <div class="shadow-around">
+        <div class="listing-items row">
+            {% for item in wishlist_items %}
+            <div class="col-lg-6 px-0">
+                <div class="product-box product-box-horizontal">
+                    <div class="product-box--thumbnail-container">
+                        <a href="{% url 'product_detail' item.product.slug %}">
+                            <img src="{{ item.product.image.url }}" class="product-box--thumbnail" alt="{{ item.product.name }}">
+                        </a>
+                    </div>
+                    <div class="product-box--detail">
+                        <h3 class="product-box--title">
+                            <a href="{% url 'product_detail' item.product.slug %}">{{ item.product.name }}</a>
+                        </h3>
+                        <div class="product-box--price-container">
+                            {% if item.product.discount %}
+                            <div class="product-box--price-discount">{{ item.product.discount }}%</div>
+                            {% endif %}
+                            <div class="product-box--price">
+                                <span class="product-box--price-now">
+                                    <div class="product-box--price-value">{{ item.product.price|intcomma }}</div>
+                                    <div class="product-box--price-currency">تومان</div>
+                                </span>
+                                {% if item.product.old_price %}
+                                <span class="product-box--price-old">{{ item.product.old_price|intcomma }}</span>
+                                {% endif %}
+                            </div>
+                        </div>
+                        <div class="product-box--action">
+         <span class="product-box--action-btn product-box--action-wishlist" data-product-id="{{ item.product.id }}">
+    <i class="fas fa-heart text-danger"></i>
+</span>
+
+
+
+                            <a href="{% url 'add_to_cart' item.product.slug %}" class="product-box--action-btn product-box--action-cart">اضافه به سبد</a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            {% empty %}
+            <div class="col-12 text-center">
+                <p>هنوز هیچ محصولی به علاقه‌مندی‌های شما اضافه نشده است.</p>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+</div>
+        </div>
+    </div>
+</div>
+
+{% endblock %}

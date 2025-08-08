@@ -1,0 +1,128 @@
+{% extends "base.html" %}
+
+{% block title %}سبد خرید{% endblock %}
+
+
+{% load static %}
+
+{% load humanize %}
+
+{% block content %}
+<div class="container">
+    <div class="row mb-4">
+        <div class="col-xl-9 col-lg-8 col-md-8 mb-md-0 mb-3">
+            <div class="checkout-section shadow-around">
+                <div class="checkout-step">
+                    <ul>
+                        <li class="active"><span>سبد خرید</span></li>
+                        <li><span>نحوه ارسال و پرداخت</span></li>
+                        <li><span>اتمام خرید و ارسال</span></li>
+                    </ul>
+                </div>
+                <div class="checkout-section-content">
+                    <div class="cart-items p-3">
+
+                        {% for item in cart.items.all %}
+                        <div class="cart-item py-4 px-3">
+                            <div class="item-thumbnail">
+                                <a href="#">
+                                    <img src="{{ item.product.image.url }}" alt="{{ item.product.name }}">
+                                </a>
+                            </div>
+                            <div class="item-info flex-grow-1">
+                                <div class="item-title">
+                                    <h2>
+                                        <a href="#">{{ item.product.name }}</a>
+                                    </h2>
+                                </div>
+                                <div class="item-detail">
+                                    <ul>
+                                        {% if item.product.color %}
+                                        <li>
+                                            <span class="color" style="background-color: {{ item.product.color }};"></span>
+                                            <span>{{ item.product.get_color_display }}</span>
+                                        </li>
+                                        {% endif %}
+                                        <li>
+                                            <i class="far fa-shield-check text-muted"></i>
+                                            <span>{{ item.product.warranty }}</span>
+                                        </li>
+                                        <li>
+                                            <i class="far fa-store-alt text-muted"></i>
+                                            <span>{{ item.product.seller }}</span>
+                                        </li>
+                                        <li>
+                                            <i class="far fa-clipboard-check text-primary"></i>
+                                            <span>{% if item.product.in_stock %}موجود در انبار{% else %}ناموجود{% endif %}</span>
+                                        </li>
+                                    </ul>
+                                    <div class="item-quantity--item-price">
+                                        <div class="item-quantity">
+                                            <div class="num-block">
+                                                <div class="num-in">
+                                                    <span class="plus"></span>
+                                                    <input type="text" class="in-num" value="{{ item.quantity }}" readonly>
+                                                    <span class="minus dis"></span>
+                                                </div>
+                                            </div>
+                                            <form method="post" action="{% url 'remove_from_cart' item.id %}">
+                                                {% csrf_token %}
+                                                <button class="item-remove-btn mr-3" type="submit">
+                                                    <i class="far fa-trash-alt"></i> حذف
+                                                </button>
+                                            </form>
+                                        </div>
+                                        <div class="item-price">
+                                            {{ item.total_price|floatformat:"0"|intcomma }}<span class="text-sm mr-1">تومان</span>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        {% empty %}
+                        <p>سبد خرید شما خالی است.</p>
+                        {% endfor %}
+
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-xl-3 col-lg-4 col-md-4">
+            <div class="shadow-around pt-3">
+                <div class="d-flex justify-content-between px-3 py-2">
+                    <span class="text-muted">قیمت کالاها ({{ cart.items.count }})</span>
+                    <span class="text-muted">
+                        {{ cart.total|floatformat:"0"|intcomma }}
+                        <span class="text-sm">تومان</span>
+                    </span>
+                </div>
+                <div class="d-flex justify-content-between px-3 py-2">
+                    <span class="text-muted">تخفیف کالاها</span>
+                    <span class="text-danger">
+                        {{ cart.discount|default:"۰" }} <span class="text-sm">تومان</span>
+                    </span>
+                </div>
+                <hr>
+                <div class="d-flex justify-content-between px-3 py-2">
+                    <span class="font-weight-bold">جمع</span>
+                    <span class="font-weight-bold">
+                        {{ cart.total|floatformat:"0"|intcomma }} <span class="text-sm">تومان</span>
+                    </span>
+                </div>
+                <hr>
+                <div class="d-flex justify-content-between px-3 py-2">
+                    <span class="font-weight-bold">مبلغ قابل پرداخت</span>
+                    <span class="font-weight-bold">
+                        {{ cart.total|floatformat:"0"|intcomma }} <span class="text-sm">تومان</span>
+                    </span>
+                </div>
+                <div class="d-flex px-3 py-4">
+                    <a href="{%url 'shipping'%}" class="btn btn-danger btn-block py-2">ادامه فرایند خرید</a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+{% endblock %}

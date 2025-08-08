@@ -1,0 +1,81 @@
+{% extends "base.html" %}
+
+{% block title %}پروفایل کاربر{% endblock %}
+
+{% load static %}
+
+{% block content %}
+{% load humanize %}
+
+<div class="container">
+    <div class="row mb-5">
+        <!-- Sidebar -->
+        <div class="col-lg-3 col-md-4 mb-md-0 mb-3 sticky-sidebar">
+            <div class="sidebar-widget">
+                <div class="banner mb-3">
+                    <a href="#">
+                        <img src="{% static 'images/banner/banner-profile-sidebar.jpg' %}"
+                             class="box-shaow-unset has-border" alt="...">
+                    </a>
+                </div>
+                <div class="profile-sidebar shadow-around">
+                    <div class="profile-sidebar-header">
+                        <div class="d-flex align-items-center">
+                            <div class="profile-avatar">
+                                <img src="{% if request.user.profile.avatar %}{{ request.user.profile.avatar.url }}{% else %}{% static 'images/avatar/avatar.png' %}{% endif %}" alt="Avatar">
+                            </div>
+                            <div class="profile-info">
+                                <div class="d-block">
+                                    <h6><strong>{{ request.user.get_full_name }}</strong></h6>
+                                </div>
+                                <div class="d-block">
+                                    <strong class="text-muted">{{ request.user.profile.phone }}</strong>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="user-options">
+                            <ul>
+                                <li>
+                                    <a href="#">
+                                        <span>کیف پول</span>
+                                        <span>{{ request.user.profile.wallet|default:0|intcomma }} <span class="text-info font-weight-bold">تومان</span></span>
+                                    </a>
+                                </li>
+                                <li>
+                                    <a href="#">
+                                        <span>همتا کلاب</span>
+                                        <span>{{ request.user.profile.points|default:0 }} <span class="text-info font-weight-bold">امتیاز</span></span>
+                                    </a>
+                                </li>
+                            </ul>
+                        </div>
+                    </div>
+                    <div class="user-menu">
+                        <ul>
+                            <li><a href="{% url 'accounts:dashboard' %}" class="active"><i class="far fa-home"></i> خلاصه فعالیت ها</a></li>
+                            <li><a href="{% url 'accounts:order_tracking' %}"><i class="far fa-clipboard-list-check"></i> سفارش های من</a></li>
+                            <li><a href="{% url 'wishlist_page' %}"><i class="far fa-heart"></i> لیست علاقمندی</a></li>
+                            <li><a href="{% url 'accounts:logout' %}"><i class="far fa-sign-in-alt"></i> خروج</a></li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Main Content -->
+        <div class="col-lg-9 col-md-8">
+            <div class="row mb-4">
+                <div class="col-12">
+                    <div class="section-title mb-2">حساب کاربری {{ request.user.get_full_name }}</div>
+                    <section class="shadow-around p-3">
+                        <p>به پروفایل شخصی خود خوش آمدید.</p>
+                        <p>شماره تلفن: {{ request.user.profile.phone }}</p>
+                        <p>اسم: {{ request.user.get_full_name }}</p>
+                    </section>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+{% endblock %}

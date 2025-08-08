@@ -1,0 +1,118 @@
+{% extends "base.html" %}
+
+{% block title %}نحوه ارسال و پرداخت{% endblock %}
+
+
+{% load static %}
+
+{% load humanize %}
+
+{% block content %}
+<div class="container">
+    <div class="row mb-4">
+        <div class="col-xl-9 col-lg-8 col-md-8 mb-md-0 mb-3">
+            <div class="checkout-section shadow-around">
+                <div class="checkout-step">
+                    <ul>
+                        <li class="active"><a href="#"><span>سبد خرید</span></a></li>
+                        <li class="active"><span>نحوه ارسال و پرداخت</span></li>
+                        <li><span>اتمام خرید و ارسال</span></li>
+                    </ul>
+                </div>
+
+                <div class="checkout-section-content">
+                    <div class="checkout-section-title">آدرس تحویل سفارش</div>
+
+                        <!-- افزودن آدرس جدید -->
+                        <div class="col-xl-3 col-lg-4 col-sm-6 mb-3">
+                            <div class="custom-control custom-radio">
+                                <button class="add-address" data-toggle="modal" data-target="#addAddressModal">
+                                    <i class="fa fa-plus"></i>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+
+
+
+                    <div class="row mx-0">
+                        <!-- کد تخفیف -->
+                        <div class="col-md-6">
+                            <div class="checkout-section-title">کد تخفیف</div>
+                            <form method="post">
+                                {% csrf_token %}
+                                <div class="d-flex align-items-center">
+                                    <div class="form-element-row flex-grow-1">
+                                        <input type="text" class="input-element" name="coupon_code"
+                                               placeholder="کد تخفیف را وارد کنید">
+                                    </div>
+                                    <div class="form-element-row mr-3">
+                                        <button class="btn-element btn-info-element">
+                                            <i class="fad fa-sync"></i> ثبت
+                                        </button>
+                                    </div>
+                                </div>
+                            </form>
+                        </div>
+
+                        <!-- کارت هدیه -->
+                        <div class="col-md-6">
+                            <div class="checkout-section-title">کارت هدیه</div>
+                            <form method="post">
+                                {% csrf_token %}
+                                <div class="d-flex align-items-center">
+                                    <div class="form-element-row flex-grow-1">
+                                        <input type="text" class="input-element" name="gift_card_code"
+                                               placeholder="کد مربوط به کارت هدیه را وارد کنید">
+                                    </div>
+                                    <div class="form-element-row mr-3">
+                                        <button class="btn-element btn-info-element">
+                                            <i class="fad fa-sync"></i> ثبت
+                                        </button>
+                                    </div>
+                                </div>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+        <!-- خلاصه سفارش -->
+        <div class="col-xl-3 col-lg-4 col-md-4">
+            <div class="shadow-around pt-3">
+                <div class="d-flex justify-content-between px-3 py-2">
+                    <span class="text-muted">قیمت کالاها ({{ cart.items.count }})</span>
+                    <span class="text-muted">
+                        {{ cart.total|floatformat:"0"|intcomma }}
+                        <span class="text-sm">تومان</span>
+                    </span>
+                </div>
+                <div class="d-flex justify-content-between px-3 py-2">
+                    <span class="text-muted">تخفیف کالاها</span>
+                    <span class="text-danger">
+                        {{ cart.discount|default:"۰" }} <span class="text-sm">تومان</span>
+                    </span>
+                </div>
+                <hr>
+                <div class="d-flex justify-content-between px-3 py-2">
+                    <span class="font-weight-bold">جمع</span>
+                    <span class="font-weight-bold">
+                        {{ cart.total|floatformat:"0"|intcomma }} <span class="text-sm">تومان</span>
+                    </span>
+                </div>
+                <hr>
+                <div class="d-flex justify-content-between px-3 py-2">
+                    <span class="font-weight-bold">مبلغ قابل پرداخت</span>
+                    <span class="font-weight-bold">
+                        {{ cart.total|floatformat:"0"|intcomma }} <span class="text-sm">تومان</span>
+                    </span>
+                </div>
+                <div class="d-flex px-3 py-4">
+                    <a href="#" class="btn btn-danger btn-block py-2">پرداخت و ثبت نهایی سفارش</a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+{% endblock %}

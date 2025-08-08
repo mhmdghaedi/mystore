@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+{% load static %}
+
+<html lang="fa" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <title>ثبت نام</title>
+    <link rel="stylesheet" href="{% static 'css/font-awesome.min.css' %}">
+    <link rel="stylesheet" href="{% static 'bootstrap/css/bootstrap.min.css' %}">
+    <link rel="stylesheet" href="{% static 'css/plugins/apexcharts.css' %}">
+    <link rel="stylesheet" href="{% static 'css/plugins/jquery.classycountdown.min.css' %}">
+    <link rel="stylesheet" href="{% static 'css/plugins/nouislider.min.css' %}">
+    <link rel="stylesheet" href="{% static 'css/plugins/sweetalert2.min.css' %}">
+    <link rel="stylesheet" href="{% static 'css/plugins/select2.min.css' %}">
+    <link rel="stylesheet" href="{% static 'css/plugins/swiper.min.css' %}">
+    <link rel="stylesheet" href="{% static 'css/theme.css' %}">
+    <link rel="stylesheet" href="{% static 'css/custom.css' %}">
+    <link rel="stylesheet" href="{% static 'css/colors/red.css' %}" id="colorswitch">
+</head>
+<body>
+
+<div class="page-wrapper auth-page-wrapper">
+    <main class="page-content">
+        <div class="container">
+            <div class="auth-wrapper">
+                <div class="auth-form shadow-around">
+                    <div class="site-logo text-center mb-4">
+                        <a href="/">
+                            <img src="{% static 'images/logo.png' %}" alt="logo">
+                        </a>
+                    </div>
+                    <div class="auth-form-title text-center mb-4">
+                        <h3>ثبت نام در همتا</h3>
+                    </div>
+
+                    <form method="post" action="{% url 'accounts:register' %}" novalidate>
+                        {% csrf_token %}
+
+                        {% if form.errors %}
+                        <div class="form-errors mb-3">
+                            {% for field in form %}
+                                {% for error in field.errors %}
+                                    <div class="text-danger">{{ error }}</div>
+                                {% endfor %}
+                            {% endfor %}
+                            {% for error in form.non_field_errors %}
+                                <div class="text-danger">{{ error }}</div>
+                            {% endfor %}
+                        </div>
+                        {% endif %}
+
+                        <div class="form-element-row mb-3">
+                            <label for="id_full_name" class="label-element">نام کامل</label>
+                            <input type="text" name="full_name" id="id_full_name" class="form-control" value="{{ form.full_name.value|default_if_none:'' }}" required>
+                        </div>
+
+                        <div class="form-element-row mb-3">
+                            <label for="id_phone" class="label-element">شماره موبایل</label>
+                            <input type="text" name="phone" id="id_phone" class="form-control" value="{{ form.phone.value|default_if_none:'' }}" required>
+                        </div>
+
+                        <div class="form-element-row mb-3">
+                            <label for="id_password" class="label-element">کلمه عبور</label>
+                            <input type="password" name="password" id="id_password" class="form-control" required>
+                        </div>
+
+                        <div class="form-element-row mb-3">
+                            <label class="container-checkbox">
+                                <a href="#" class="link--with-border-bottom">حریم خصوصی</a> و
+                                <a href="#" class="link--with-border-bottom">شرایط و قوانین</a> را مطالعه نموده‌ام و موافقم.
+                                <input type="checkbox" required>
+                                <span class="checkmark"></span>
+                            </label>
+                        </div>
+
+                        <div class="form-element-row text-left">
+                            <button type="submit" class="btn btn-success w-100">
+                                <i class="fad fa-user-edit"></i>
+                                ثبت نام در همتا
+                            </button>
+                        </div>
+                    </form>
+
+                    <div class="auth-form-footer text-center mt-3">
+                        <span>قبلا در همتا ثبت‌نام کرده‌اید؟</span>
+                        <a href="{% url 'accounts:login' %}" class="link--with-border-bottom">وارد شوید</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+</div>
+
+<script src="{% static 'js/jquery.min.js' %}"></script>
+<script src="{% static 'bootstrap/js/bootstrap.bundle.min.js' %}"></script>
+</body>
+</html>
